@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>User Profile</title>
+    <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
+</head>
+<body>
+    <div class="container">
+        <h2>Profile</h2>
+        <p>Username: {{ user.username }}</p>
+        <p>Email: {{ user.email }}</p>
+        <a href="{% url 'home' %}" class="btn btn-primary">Back to Projects</a>
+        <a href="{% url 'rest_framework:logout' %}" class="btn btn-secondary">Logout</a>
+    </div>
+</body>
+</html>

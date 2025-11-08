@@ -1,0 +1,423 @@
+{
+  "info": {
+    "name": "Bug Tracker APIs",
+    "_postman_id": "bug-tracker-apis",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Login",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "exec": [
+              "pm.sendRequest({",
+              "    url: 'http://127.0.0.1:8000/api-auth/login/',",
+              "    method: 'GET'",
+              "}, function (err, res) {",
+              "    if (!err && res.cookies) {",
+              "        let csrfToken = res.cookies.find(cookie => cookie.key === 'csrftoken')?.value;",
+              "        pm.environment.set('csrf_token', csrfToken);",
+              "        pm.environment.set('sessionid', res.cookies.find(cookie => cookie.key === 'sessionid')?.value);",
+              "    }",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "X-CSRFToken",
+            "value": "{{csrf_token}}"
+          }
+        ],
+        "body": {
+          "mode": "urlencoded",
+          "urlencoded": [
+            {
+              "key": "username",
+              "value": "testuser"
+            },
+            {
+              "key": "password",
+              "value": "testpass123"
+            }
+          ]
+        },
+        "url": {
+          "raw": "http://127.0.0.1:8000/api-auth/login/",
+          "host": [ "http://127.0.0.1:8000" ],
+          "path": [ "api-auth", "login", "" ]
+        }
+      }
+    },
+    {
+      "name": "Create Project",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status code is 201', function () {",
+              "    pm.response.to.have.status(201);",
+              "});",
+              "pm.environment.set('project_id', pm.response.json().id);"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "X-CSRFToken",
+            "value": "{{csrf_token}}"
+          },
+          {
+            "key": "Cookie",
+            "value": "sessionid={{sessionid}}"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"name\": \"Test Project\", \"organization_name\": \"Test Org\", \"technology\": \"Django\"}",
+          "options": { "raw": { "language": "json" } }
+        },
+        "url": {
+          "raw": "http://127.0.0.1:8000/api/projects/",
+          "host": [ "http://127.0.0.1:8000" ],
+          "path": [ "api", "projects", "" ]
+        }
+      }
+    },
+    {
+      "name": "List Projects",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status code is 200', function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "pm.test('Response is array', function () {",
+              "    pm.expect(pm.response.json()).to.be.an('array');",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Cookie",
+            "value": "sessionid={{sessionid}}"
+          }
+        ],
+        "url": {
+          "raw": "http://127.0.0.1:8000/api/projects/",
+          "host": [ "http://127.0.0.1:8000" ],
+          "path": [ "api", "projects", "" ]
+        }
+      }
+    },
+    {
+      "name": "Retrieve Project",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status code is 200', function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "pm.test('Response has name', function () {",
+              "    pm.expect(pm.response.json().name).to.equal('Test Project');",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Cookie",
+            "value": "sessionid={{sessionid}}"
+          }
+        ],
+        "url": {
+          "raw": "http://127.0.0.1:8000/api/projects/{{project_id}}/",
+          "host": [ "http://127.0.0.1:8000" ],
+          "path": [ "api", "projects", "{{project_id}}", "" ]
+        }
+      }
+    },
+    {
+      "name": "Update Project",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status code is 200', function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "pm.test('Name updated', function () {",
+              "    pm.expect(pm.response.json().name).to.equal('Updated Project');",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "X-CSRFToken",
+            "value": "{{csrf_token}}"
+          },
+          {
+            "key": "Cookie",
+            "value": "sessionid={{sessionid}}"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"name\": \"Updated Project\"}",
+          "options": { "raw": { "language": "json" } }
+        },
+        "url": {
+          "raw": "http://127.0.0.1:8000/api/projects/{{project_id}}/",
+          "host": [ "http://127.0.0.1:8000" ],
+          "path": [ "api", "projects", "{{project_id}}", "" ]
+        }
+      }
+    },
+    {
+      "name": "Delete Project",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status code is 204', function () {",
+              "    pm.response.to.have.status(204);",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "DELETE",
+        "header": [
+          {
+            "key": "X-CSRFToken",
+            "value": "{{csrf_token}}"
+          },
+          {
+            "key": "Cookie",
+            "value": "sessionid={{sessionid}}"
+          }
+        ],
+        "url": {
+          "raw": "http://127.0.0.1:8000/api/projects/{{project_id}}/",
+          "host": [ "http://127.0.0.1:8000" ],
+          "path": [ "api", "projects", "{{project_id}}", "" ]
+        }
+      }
+    },
+    {
+      "name": "Create Bug",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status code is 201', function () {",
+              "    pm.response.to.have.status(201);",
+              "});",
+              "pm.environment.set('bug_id', pm.response.json().id);"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "X-CSRFToken",
+            "value": "{{csrf_token}}"
+          },
+          {
+            "key": "Cookie",
+            "value": "sessionid={{sessionid}}"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"project\": {{project_id}}, \"name\": \"Test Bug\", \"desc\": \"Bug description\", \"priority\": \"HI\", \"state\": \"UN\"}",
+          "options": { "raw": { "language": "json" } }
+        },
+        "url": {
+          "raw": "http://127.0.0.1:8000/api/bugs/",
+          "host": [ "http://127.0.0.1:8000" ],
+          "path": [ "api", "bugs", "" ]
+        }
+      }
+    },
+    {
+      "name": "List Bugs",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status code is 200', function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "pm.test('Response is array', function () {",
+              "    pm.expect(pm.response.json()).to.be.an('array');",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Cookie",
+            "value": "sessionid={{sessionid}}"
+          }
+        ],
+        "url": {
+          "raw": "http://127.0.0.1:8000/api/bugs/",
+          "host": [ "http://127.0.0.1:8000" ],
+          "path": [ "api", "bugs", "" ]
+        }
+      }
+    },
+    {
+      "name": "Retrieve Bug",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status code is 200', function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "pm.test('Response has name', function () {",
+              "    pm.expect(pm.response.json().name).to.equal('Test Bug');",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Cookie",
+            "value": "sessionid={{sessionid}}"
+          }
+        ],
+        "url": {
+          "raw": "http://127.0.0.1:8000/api/bugs/{{bug_id}}/",
+          "host": [ "http://127.0.0.1:8000" ],
+          "path": [ "api", "bugs", "{{bug_id}}", "" ]
+        }
+      }
+    },
+    {
+      "name": "Update Bug",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status code is 200', function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "pm.test('Name updated', function () {",
+              "    pm.expect(pm.response.json().name).to.equal('Updated Bug');",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "X-CSRFToken",
+            "value": "{{csrf_token}}"
+          },
+          {
+            "key": "Cookie",
+            "value": "sessionid={{sessionid}}"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"name\": \"Updated Bug\"}",
+          "options": { "raw": { "language": "json" } }
+        },
+        "url": {
+          "raw": "http://127.0.0.1:8000/api/bugs/{{bug_id}}/",
+          "host": [ "http://127.0.0.1:8000" ],
+          "path": [ "api", "bugs", "{{bug_id}}", "" ]
+        }
+      }
+    },
+    {
+      "name": "Delete Bug",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status code is 204', function () {",
+              "    pm.response.to.have.status(204);",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "DELETE",
+        "header": [
+          {
+            "key": "X-CSRFToken",
+            "value": "{{csrf_token}}"
+          },
+          {
+            "key": "Cookie",
+            "value": "sessionid={{sessionid}}"
+          }
+        ],
+        "url": {
+          "raw": "http://127.0.0.1:8000/api/bugs/{{bug_id}}/",
+          "host": [ "http://127.0.0.1:8000" ],
+          "path": [ "api", "bugs", "{{bug_id}}", "" ]
+        }
+      }
+    }
+  ]
+}
